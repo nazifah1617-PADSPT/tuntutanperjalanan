@@ -52,58 +52,106 @@
         @media print {
             @page {
                 size: A4;
-                margin: 1cm 1.5cm;
+                margin: 1.3cm 1.9cm 1cm;
             }
-            body { 
-                background: white !important; 
-                font-size: 9.5pt; 
-                font-family: "Times New Roman", Times, serif;
+            html, body {
+                background: white !important;
                 color: black !important;
-                line-height: 1.2;
             }
             .no-print { display: none !important; }
             .print-only { display: block !important; }
-            
-            table { 
-                width: 100%; 
-                border-collapse: collapse; 
-                margin-bottom: 0px;
-                border: 1.5px solid black !important;
-            }
-            th, td { 
-                border: 1px solid black !important; 
-                padding: 3px 6px;
-                vertical-align: top;
-            }
-            th {
-                background-color: #f3f4f6 !important;
+
+            /* Borang Lampiran D */
+            .lampiran {
+                font-family: Arial, Helvetica, "Liberation Sans", sans-serif;
+                font-size: 8.5pt;
+                line-height: 1.25;
+                padding: 0 1px;
+                color: black;
                 -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
             }
-            .border-none, .border-none td {
-                border: none !important;
-            }
-            .text-center { text-align: center; }
-            .text-right { text-align: right; }
-            .font-bold { font-weight: bold; }
-            .uppercase { text-transform: uppercase; }
-            .page-break { page-break-before: always; }
-            
-            .header-right {
-                text-align: right;
-                font-weight: bold;
-                text-decoration: underline;
-                margin-bottom: 10px;
-            }
-            
-            .title-box {
-                text-align: center;
-                font-weight: bold;
-                font-size: 11pt;
-                margin-bottom: 20px;
-                text-transform: uppercase;
-            }
+            .lampiran .muka { break-before: page; }
+            .lampiran .kepala { display: flex; justify-content: space-between; font-size: 9pt; font-weight: normal; margin-bottom: 16px; }
+            .lampiran table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+            .lampiran th, .lampiran td { border: 1px solid black; padding: 2px 4px; vertical-align: top; text-align: left; }
+            .lampiran th { text-align: center; font-weight: bold; background: #eef3f8; }
+            .lampiran th.putih { background: white; }
+            .lampiran th.band { background: #eaf4fb; padding: 5px; font-size: 9pt; }
+            .lampiran th.biru { background: #cfe6fb; }
+            .lampiran td.c, .lampiran .c { text-align: center; }
+            .lampiran td.r, .lampiran .r { text-align: right; }
+            .lampiran td.b, .lampiran .b { font-weight: bold; }
+            .lampiran td.mid, .lampiran th.mid { vertical-align: middle; }
+            .lampiran .kanan-tiada { border-right: none; }
+            .lampiran .kiri-tiada { border-left: none; }
+            .lampiran .seksyen { margin-top: 24px; }
+            .lampiran .sambung { margin-top: -1px; }
+            .lampiran .separuh { width: 50%; }
+            .lampiran .nota { font-size: 8pt; margin-top: 3px; }
+
+            .lampiran .lampiran-label { margin: 14px 0; font-size: 9pt; }
+            .lampiran .tajuk { text-align: center; font-weight: bold; font-size: 10pt; margin-bottom: 14px; }
+            .lampiran .tajuk-titik { margin-left: 48px; }
+            .lampiran .bulan { display: inline-block; min-width: 180px; border-bottom: 1px dotted black; color: #1d5fa8; }
+            .lampiran .pegawai td, .lampiran .pegawai th { padding-top: 6px; padding-bottom: 6px; }
+            .lampiran .label { display: flex; justify-content: space-between; }
+            .lampiran .sub { display: inline-block; width: 98px; }
+            .lampiran .alamat { white-space: pre-line; }
+            .lampiran .ruang-pemandu { height: 108px; }
+            .lampiran .ruang-majikan { height: 100px; }
+
+            .lampiran .log { font-size: 9.5pt; line-height: 1.3; }
+            .lampiran .log .kepala-sel { border: none; padding: 0; }
+            .lampiran .log .kepala { margin-bottom: 8px; }
+            .lampiran .perjalanan { break-inside: avoid; border-top: 1px solid black; border-bottom: 1px solid black; }
+            .lampiran .perjalanan td { border-top: none; border-bottom: none; padding: 3px 6px; }
+            .lampiran .perjalanan .leg td { padding-top: 15px; padding-bottom: 9px; }
+            .lampiran .perjalanan .tarikh { border-bottom: 1px solid black; }
+            .lampiran .tujuan { text-transform: uppercase; padding-bottom: 4px; }
+            .lampiran .tol { margin-top: 10px; }
+            .lampiran .tol-pergi { color: #1d4ed8; }
+            .lampiran .tol-balik { color: #b45309; }
+            .lampiran .jumlah-jarak td { padding-top: 16px; padding-bottom: 16px; }
+
+            .lampiran td.separuh, .lampiran td.tiada-pad { padding: 0; }
+            .lampiran .blok { padding: 6px 4px; border-bottom: 1px solid black; }
+            .lampiran .blok:last-child { border-bottom: none; }
+            .lampiran .tengah, .lampiran .band-kecil { text-align: center; font-weight: bold; }
+            .lampiran table.dalam { margin-top: -1px; }
+            .lampiran table.dalam tr > :first-child { border-left: none; }
+            .lampiran table.dalam tr > :last-child { border-right: none; }
+            .lampiran table.dalam th { background: white; }
+            .lampiran .makan td { height: 30px; }
+            .lampiran .kira { display: flex; align-items: center; justify-content: space-between; gap: 3px; min-height: 36px; padding: 4px; }
+            .lampiran .kotak { display: inline-block; min-width: 44px; min-height: 18px; border: 1px solid black; text-align: center; padding: 1px 3px; vertical-align: middle; }
+            .lampiran .jumlah-blok { display: flex; justify-content: space-around; }
+            .lampiran td.jumlah-seksyen { padding: 7px 0 7px 4px; }
+            .lampiran .jumlah-seksyen span { display: inline-block; width: 24%; text-align: center; border-left: 1px solid black; margin-left: 8px; }
+            .lampiran td.keseluruhan { background: #9bbb59; font-size: 10pt; padding-top: 12px; padding-bottom: 12px; }
+            .lampiran .resit { height: 56px; }
+            .lampiran .baris-titik { display: flex; align-items: flex-end; margin-top: 4px; white-space: nowrap; }
+            .lampiran .titik { flex: 1; border-bottom: 1px dotted black; margin: 0 2px 2px; }
+            .lampiran .jumlah-penginapan { height: 38px; vertical-align: middle; }
+            .lampiran td.jumlah-penginapan > * { display: inline-block; vertical-align: middle; text-align: center; }
+            .lampiran td.jumlah-penginapan > :first-child { width: 68%; }
+            .lampiran td.jumlah-penginapan > :last-child { width: 30%; }
+            .lampiran .lojing { height: 132px; }
+            .lampiran .lojing > div { margin-bottom: 6px; }
+            .lampiran .kenderaan td { height: 28px; vertical-align: middle; }
+            .lampiran .wang td { padding-top: 5px; padding-bottom: 5px; vertical-align: middle; }
+            .lampiran .pilihan { border-top: none; border-bottom: none; }
+            .lampiran .gantian { height: 92px; }
+            .lampiran .gantian > div { margin-top: 10px; }
+            .lampiran .pengakuan p { margin: 8px 0; }
+            .lampiran .tandatangan { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 56px; }
+            .lampiran .pengesahan td { padding: 8px; }
+            .lampiran .pengesahan td.bawah { height: 66px; text-align: center; vertical-align: bottom; }
+            .lampiran .pengesahan td.tarikh-sah { text-align: center; }
+            .lampiran .catatan { margin-top: 18px; }
+            .lampiran .catatan p { margin-bottom: 10px; }
         }
-        
+
         .print-only { display: none; }
     </style>
     <script type="importmap">

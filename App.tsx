@@ -191,7 +191,7 @@ export default function App() {
   const activeStepMeta = STEPS[currentStep];
 
   return (
-    <div className="min-h-screen pb-32 bg-[#F4F7FB] text-slate-900 flex flex-col font-sans antialiased">
+    <div className="min-h-screen pb-32 print:pb-0 print:min-h-0 print:block print:bg-white bg-[#F4F7FB] text-slate-900 flex flex-col font-sans antialiased">
       {/* Sidebar Arkib Tuntutan */}
       {isDraftMenuOpen && (
         <div className="fixed inset-0 bg-slate-900/35 z-[100] flex justify-end no-print backdrop-blur-[2px]" onClick={() => setIsDraftMenuOpen(false)}>
@@ -294,7 +294,7 @@ export default function App() {
       </header>
 
       {/* Konten Utama */}
-      <main className="max-w-6xl mx-auto w-full px-4 sm:px-6 flex-grow mt-6 sm:mt-8 space-y-6">
+      <main className="max-w-6xl mx-auto w-full px-4 sm:px-6 flex-grow mt-6 sm:mt-8 space-y-6 print:m-0 print:p-0 print:max-w-none print:space-y-0">
         {/* Ringkasan Pantas Langsung (Colorful 4-column Strip) */}
         <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 no-print">
           <div className="bg-white rounded-2xl border border-blue-100 p-4 shadow-sm flex items-center gap-3.5">
@@ -384,7 +384,7 @@ export default function App() {
         </nav>
 
         {/* Kad Konten */}
-        <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden mb-24 min-h-[580px]">
+        <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden mb-24 min-h-[580px] print:overflow-visible print:m-0 print:min-h-0 print:border-0 print:shadow-none print:rounded-none">
           <div className={`h-1 w-full no-print ${
             currentStep === 0 ? 'bg-blue-600' :
             currentStep === 1 ? 'bg-teal-600' :
@@ -392,7 +392,7 @@ export default function App() {
             currentStep === 3 ? 'bg-amber-500' :
             'bg-emerald-600'
           }`} />
-          <div className="p-6 sm:p-8 md:p-12">
+          <div className="p-6 sm:p-8 md:p-12 print:p-0">
             {currentStep === 0 && <Step1OfficerInfo info={formData.info} onChange={(i) => setFormData(p => ({ ...p, info: { ...p.info, ...i } }))} />}
             {currentStep === 1 && <Step2JourneyLog logs={formData.logs} onChange={(l) => setFormData(p => ({ ...p, logs: l }))} />}
             {currentStep === 2 && <Step3PartA logs={formData.logs} vehicleType={formData.info.kenderaanJenis} transport={formData.transport} meals={formData.meals} mileageRates={formData.mileageRates!} onTransportChange={(t) => setFormData(p => ({ ...p, transport: { ...p.transport, ...t } }))} onMealsChange={(m) => setFormData(p => ({ ...p, meals: { ...p.meals, ...m } }))} onMileageRatesChange={(mr) => setFormData(p => ({ ...p, mileageRates: { ...p.mileageRates!, ...mr } }))} />}
@@ -442,7 +442,7 @@ export default function App() {
             {currentStep === STEPS.length - 1 ? (
               <>
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
-                Cetak Lampiran C
+                Cetak Lampiran D
               </>
             ) : (
               <>
