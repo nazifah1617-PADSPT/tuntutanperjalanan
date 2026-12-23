@@ -207,7 +207,7 @@ export default function App() {
             </div>
             <div className="flex-1 overflow-y-auto p-5 space-y-3 bg-slate-50/50">
               <button
-                onClick={() => { setCurrentDraftId('draft_' + Date.now()); setFormData(initialClaim); setIsDraftMenuOpen(false); setCurrentStep(0); }}
+                onClick={() => { setCurrentDraftId('draft_' + Date.now()); setFormData(prev => ({ ...initialClaim, info: prev.info })); setIsDraftMenuOpen(false); setCurrentStep(0); }}
                 className="w-full flex items-center justify-center gap-2 py-3.5 px-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl text-xs font-bold hover:from-blue-700 hover:to-indigo-700 transition-all shadow-md shadow-blue-600/20 whitespace-nowrap"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 4v16m8-8H4" /></svg>
