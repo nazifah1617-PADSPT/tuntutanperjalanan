@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { JourneyGroup, JourneyLeg } from './types';
 
 interface Props {
@@ -7,6 +7,18 @@ interface Props {
 }
 
 const Step2JourneyLog: React.FC<Props> = ({ logs, onChange }) => {
+  // ID rekod yang baru ditambah, supaya skrin terus bergerak ke kad tersebut
+  const rekodBaru = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!rekodBaru.current) return;
+    const kad = document.getElementById(`rekod-${rekodBaru.current}`);
+    rekodBaru.current = null;
+    kad?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // Fokus pada ruangan Tujuan (tarikh sudah diisi daripada rekod sebelumnya)
+    kad?.querySelector<HTMLInputElement>('input[type="text"]')?.focus({ preventScroll: true });
+  }, [logs]);
+
   const addJourney = () => {
     const newJourney: JourneyGroup = {
       id: Math.random().toString(36).substr(2, 9),
@@ -16,6 +28,7 @@ const Step2JourneyLog: React.FC<Props> = ({ logs, onChange }) => {
       pergi: { waktuBertolak: '', waktuSampai: '', tempohJam: 0, tempohMinit: 0, dari: 'Pejabat', ke: '', jarak: 0, tol: 0, tolMasuk: '', tolKeluar: '', senaraiTol: [] },
       balik: { waktuBertolak: '', waktuSampai: '', tempohJam: 0, tempohMinit: 0, dari: '', ke: 'Pejabat', jarak: 0, tol: 0, tolMasuk: '', tolKeluar: '', senaraiTol: [] }
     };
+    rekodBaru.current = newJourney.id;
     onChange([...logs, newJourney]);
   };
 
@@ -135,7 +148,7 @@ const Step2JourneyLog: React.FC<Props> = ({ logs, onChange }) => {
           const cardTol = (Number(journey.pergi.tol) || 0) + (journey.adaBalik ? (Number(journey.balik.tol) || 0) : 0);
 
           return (
-            <div key={journey.id} className="border border-slate-200 rounded-2xl overflow-hidden bg-white shadow-sm">
+            <div key={journey.id} id={`rekod-${journey.id}`} className="scroll-mt-28 border border-slate-200 rounded-2xl overflow-hidden bg-white shadow-sm">
               {/* Header Kad Berwarna */}
               <div className="bg-gradient-to-r from-blue-50 via-teal-50/70 to-emerald-50/50 px-5 sm:px-6 py-3.5 border-b border-slate-200 flex flex-wrap justify-between items-center gap-3">
                 <div className="flex items-center gap-3">
@@ -391,6 +404,17 @@ const Step2JourneyLog: React.FC<Props> = ({ logs, onChange }) => {
           </div>
         )}
       </div>
+
+      {/* Butang terapung: sentiasa kelihatan walaupun sudah skrol ke bawah */}
+      {logs.length > 0 && (
+        <button
+          onClick={addJourney}
+          className="no-print fixed right-4 sm:right-8 bottom-20 z-50 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white px-5 py-3.5 rounded-full text-xs font-bold flex items-center gap-2 shadow-xl shadow-teal-900/30 transition-all active:scale-95 whitespace-nowrap"
+        >
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 4v16m8-8H4" /></svg>
+          Tambah Rekod Perjalanan
+        </button>
+      )}
     </div>
   );
 };
