@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { JourneyGroup, PublicTransport, MealAllowance, MileageRates } from './types';
 
 interface Props {
@@ -43,19 +43,23 @@ const Step3PartA: React.FC<Props> = ({
     return sum + kmPergi + kmBalik;
   }, 0);
 
-  const kadarPertama = vehicleType === 'Kereta' ? mileageRates.keretaPertama : mileageRates.motosikalPertama;
-  const kadarSeterusnya = vehicleType === 'Kereta' ? mileageRates.keretaSeterusnya : mileageRates.motosikalSeterusnya;
+  // Jarak log hanya dikira pada kenderaan yang dipilih di Maklumat Pegawai
+  const kiraPerbatuan = (jenis: 'Kereta' | 'Motosikal') => {
+    const awalan = jenis === 'Kereta' ? 'kereta' : 'motosikal';
+    const kunciPertama = `${awalan}Pertama` as keyof MileageRates;
+    const kunciSeterusnya = `${awalan}Seterusnya` as keyof MileageRates;
+    const jarak = jenis === vehicleType ? totalKm : 0;
+    const km1 = Math.min(jarak, 500);
+    const km2 = Math.max(0, jarak - 500);
+    const amt1 = km1 * mileageRates[kunciPertama];
+    const amt2 = km2 * mileageRates[kunciSeterusnya];
+    return { jenis, kunciPertama, kunciSeterusnya, km1, km2, amt1, amt2, total: amt1 + amt2 };
+  };
 
-  const mileageCalc = useMemo(() => {
-    const km1 = Math.min(totalKm, 500);
-    const km2 = Math.max(0, totalKm - 500);
-    const amt1 = km1 * kadarPertama;
-    const amt2 = km2 * kadarSeterusnya;
-    return { km1, km2, amt1, amt2, total: amt1 + amt2 };
-  }, [totalKm, kadarPertama, kadarSeterusnya]);
+  const perbatuan = [kiraPerbatuan('Kereta'), kiraPerbatuan('Motosikal')];
+  const mileageTotal = perbatuan[0].total + perbatuan[1].total;
 
-  const handleRateChange = (field: 'Pertama' | 'Seterusnya', value: string) => {
-    const key = vehicleType === 'Kereta' ? `kereta${field}` : `motosikal${field}`;
+  const handleRateChange = (key: keyof MileageRates, value: string) => {
     onMileageRatesChange({ [key]: parseFloat(value) || 0 });
   };
 
@@ -83,7 +87,7 @@ const Step3PartA: React.FC<Props> = ({
     meals.makanMalam.bil * meals.makanMalam.hari * meals.makanMalam.kadar +
     meals.harian.bil * meals.harian.hari * meals.harian.kadar;
 
-  const partATotal = mileageCalc.total + transportTotal + mealTotal;
+  const partATotal = mileageTotal + transportTotal + mealTotal;
 
   return (
     <div className="space-y-10 animate-fadeIn">
@@ -97,62 +101,64 @@ const Step3PartA: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* 1. Elaun Perjalanan Kenderaan (Tema Indigo/Biru) */}
-      <section className="space-y-4">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+      {/* 1. Elaun Perjalanan Kenderaan: Kereta, kemudian Motosikal */}
+      {perbatuan.map((mileageCalc) => (
+        <section key={mileageCalc.jenis} className="space-y-4">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+            </div>
+            <h3 className="text-sm font-extrabold text-slate-900 uppercase tracking-wide">Elaun Perjalanan Kenderaan ({mileageCalc.jenis})</h3>
           </div>
-          <h3 className="text-sm font-extrabold text-slate-900 uppercase tracking-wide">Elaun Perjalanan Kenderaan ({vehicleType})</h3>
-        </div>
 
-        <div className="overflow-x-auto border border-indigo-200/80 rounded-2xl shadow-sm">
-          <table className="min-w-full divide-y divide-indigo-100">
-            <thead className="bg-gradient-to-r from-indigo-600 to-blue-600 text-white">
-              <tr>
-                <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider">Kiraan Kilometer</th>
-                <th className="px-4 py-3 text-center text-xs font-bold uppercase tracking-wider">Jarak (KM)</th>
-                <th className="px-4 py-3 text-center text-xs font-bold uppercase tracking-wider">Kadar (RM / km)</th>
-                <th className="px-4 py-3 text-right text-xs font-bold uppercase tracking-wider">Jumlah (RM)</th>
-              </tr>
-            </thead>
-            <tbody className="bg-white divide-y divide-slate-100">
-              <tr className="hover:bg-indigo-50/30 transition-colors">
-                <td className="px-4 py-3 text-sm font-medium text-slate-800">500 km pertama</td>
-                <td className="px-4 py-3 text-center text-sm font-mono tabular-nums text-slate-700">{mileageCalc.km1.toFixed(2)}</td>
-                <td className="px-4 py-2 text-center">
-                  <input
-                    type="number"
-                    step="0.01"
-                    value={kadarPertama}
-                    onChange={(e) => handleRateChange('Pertama', e.target.value)}
-                    className="w-24 border border-indigo-200 rounded-lg px-2 py-1.5 text-center text-sm font-bold text-indigo-700 font-mono tabular-nums focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/20 outline-none"
-                  />
-                </td>
-                <td className="px-4 py-3 text-right text-sm font-bold font-mono tabular-nums text-slate-900">RM {mileageCalc.amt1.toFixed(2)}</td>
-              </tr>
-              <tr className="hover:bg-indigo-50/30 transition-colors">
-                <td className="px-4 py-3 text-sm font-medium text-slate-800">501 km dan seterusnya</td>
-                <td className="px-4 py-3 text-center text-sm font-mono tabular-nums text-slate-700">{mileageCalc.km2.toFixed(2)}</td>
-                <td className="px-4 py-2 text-center">
-                  <input
-                    type="number"
-                    step="0.01"
-                    value={kadarSeterusnya}
-                    onChange={(e) => handleRateChange('Seterusnya', e.target.value)}
-                    className="w-24 border border-indigo-200 rounded-lg px-2 py-1.5 text-center text-sm font-bold text-indigo-700 font-mono tabular-nums focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/20 outline-none"
-                  />
-                </td>
-                <td className="px-4 py-3 text-right text-sm font-bold font-mono tabular-nums text-slate-900">RM {mileageCalc.amt2.toFixed(2)}</td>
-              </tr>
-              <tr className="bg-indigo-50/90">
-                <td colSpan={3} className="px-4 py-3.5 text-xs font-extrabold text-indigo-900 text-right uppercase tracking-wider">Jumlah Elaun Perjalanan Kenderaan</td>
-                <td className="px-4 py-3.5 text-right text-base font-extrabold text-indigo-700 font-mono tabular-nums">RM {mileageCalc.total.toFixed(2)}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
+          <div className="overflow-x-auto border border-indigo-200/80 rounded-2xl shadow-sm">
+            <table className="min-w-full divide-y divide-indigo-100">
+              <thead className="bg-gradient-to-r from-indigo-600 to-blue-600 text-white">
+                <tr>
+                  <th className="px-4 py-3 text-left text-xs font-bold uppercase tracking-wider">Kiraan Kilometer</th>
+                  <th className="px-4 py-3 text-center text-xs font-bold uppercase tracking-wider">Jarak (KM)</th>
+                  <th className="px-4 py-3 text-center text-xs font-bold uppercase tracking-wider">Kadar (RM / km)</th>
+                  <th className="px-4 py-3 text-right text-xs font-bold uppercase tracking-wider">Jumlah (RM)</th>
+                </tr>
+              </thead>
+              <tbody className="bg-white divide-y divide-slate-100">
+                <tr className="hover:bg-indigo-50/30 transition-colors">
+                  <td className="px-4 py-3 text-sm font-medium text-slate-800">500 km pertama</td>
+                  <td className="px-4 py-3 text-center text-sm font-mono tabular-nums text-slate-700">{mileageCalc.km1.toFixed(2)}</td>
+                  <td className="px-4 py-2 text-center">
+                    <input
+                      type="number"
+                      step="0.01"
+                      value={mileageRates[mileageCalc.kunciPertama]}
+                      onChange={(e) => handleRateChange(mileageCalc.kunciPertama, e.target.value)}
+                      className="w-24 border border-indigo-200 rounded-lg px-2 py-1.5 text-center text-sm font-bold text-indigo-700 font-mono tabular-nums focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/20 outline-none"
+                    />
+                  </td>
+                  <td className="px-4 py-3 text-right text-sm font-bold font-mono tabular-nums text-slate-900">RM {mileageCalc.amt1.toFixed(2)}</td>
+                </tr>
+                <tr className="hover:bg-indigo-50/30 transition-colors">
+                  <td className="px-4 py-3 text-sm font-medium text-slate-800">501 km dan seterusnya</td>
+                  <td className="px-4 py-3 text-center text-sm font-mono tabular-nums text-slate-700">{mileageCalc.km2.toFixed(2)}</td>
+                  <td className="px-4 py-2 text-center">
+                    <input
+                      type="number"
+                      step="0.01"
+                      value={mileageRates[mileageCalc.kunciSeterusnya]}
+                      onChange={(e) => handleRateChange(mileageCalc.kunciSeterusnya, e.target.value)}
+                      className="w-24 border border-indigo-200 rounded-lg px-2 py-1.5 text-center text-sm font-bold text-indigo-700 font-mono tabular-nums focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/20 outline-none"
+                    />
+                  </td>
+                  <td className="px-4 py-3 text-right text-sm font-bold font-mono tabular-nums text-slate-900">RM {mileageCalc.amt2.toFixed(2)}</td>
+                </tr>
+                <tr className="bg-indigo-50/90">
+                  <td colSpan={3} className="px-4 py-3.5 text-xs font-extrabold text-indigo-900 text-right uppercase tracking-wider">Jumlah Elaun Perjalanan Kenderaan</td>
+                  <td className="px-4 py-3.5 text-right text-base font-extrabold text-indigo-700 font-mono tabular-nums">RM {mileageCalc.total.toFixed(2)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ))}
 
       {/* 2. Tuntutan Tambang Pengangkutan Awam (Tema Teal) */}
       <section className="space-y-4">
